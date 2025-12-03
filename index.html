@@ -1,0 +1,561 @@
+import React, { useState } from 'react';
+import { 
+  ArrowRight, 
+  ArrowLeft, 
+  CheckCircle, 
+  Briefcase, 
+  Users, 
+  Palette, 
+  Target, 
+  Lightbulb, 
+  Copy,
+  Mail,
+  MessageCircle,
+  Send,
+  HelpCircle
+} from 'lucide-react';
+
+const LogoBriefingForm = () => {
+  const [step, setStep] = useState(0);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [formData, setFormData] = useState({
+    companyName: '',
+    slogan: '',
+    industry: '',
+    description: '',
+    mission: '', // Nuevo: Misión / Por qué
+    targetAudience: '',
+    competitors: '',
+    differentiation: '', // Nuevo: Diferenciación
+    personality: {
+      classicModern: 3,
+      matureYouthful: 3,
+      feminineMasculine: 3,
+      playfulSerious: 3, // Actualizado: Juguetón vs Serio
+      economicalLuxury: 3,
+      literalAbstract: 3
+    },
+    adjectives: '', // Nuevo: 3 Adjetivos
+    logoType: '', // Nuevo: Tipo de logo
+    colorPreference: [],
+    colorDetails: '', // Nuevo: Colores a evitar/específicos
+    stylePreference: [],
+    references: '', // Nuevo: Logos que les gustan
+    usage: [],
+    additionalNotes: ''
+  });
+
+  const [copied, setCopied] = useState(false);
+
+  // Colores personalizados
+  const gradientClass = "bg-gradient-to-r from-[#8c52ff] to-[#5ce1e6]";
+  // const textGradientClass = "bg-clip-text text-transparent bg-gradient-to-r from-[#8c52ff] to-[#5ce1e6]"; // Eliminado para usar el color específico
+  const stepCounterColor = "text-[#ff6187]"; // Nuevo color solicitado
+  const darkColor = "bg-[#232323]";
+  const darkText = "text-[#232323]";
+
+  const steps = [
+    { title: "La Base", icon: <Briefcase className="w-6 h-6" /> },
+    { title: "Audiencia", icon: <Users className="w-6 h-6" /> },
+    { title: "Personalidad", icon: <Target className="w-6 h-6" /> },
+    { title: "Estilo Visual", icon: <Palette className="w-6 h-6" /> },
+    { title: "Resumen", icon: <CheckCircle className="w-6 h-6" /> }
+  ];
+
+  const handleInputChange = (field, value) => {
+    setFormData({ ...formData, [field]: value });
+  };
+
+  const handleRangeChange = (key, value) => {
+    setFormData({
+      ...formData,
+      personality: { ...formData.personality, [key]: value }
+    });
+  };
+
+  const toggleSelection = (category, item) => {
+    const current = formData[category];
+    if (current.includes(item)) {
+      setFormData({ ...formData, [category]: current.filter(i => i !== item) });
+    } else {
+      setFormData({ ...formData, [category]: [...current, item] });
+    }
+  };
+
+  // Generar texto resumen actualizado
+  const generateSummaryText = () => {
+    return `
+BRIEFING DE DISEÑO - NUIT ELAINE
+--------------------------------
+1. LA BASE
+Nombre: ${formData.companyName}
+Slogan: ${formData.slogan}
+Actividad: ${formData.description}
+Misión/Por qué: ${formData.mission}
+
+2. AUDIENCIA Y COMPETENCIA
+Cliente Ideal: ${formData.targetAudience}
+Competencia: ${formData.competitors}
+Diferenciación: ${formData.differentiation}
+
+3. PERSONALIDAD (1-5)
+- Clásico vs Moderno: ${formData.personality.classicModern}
+- Maduro vs Juvenil: ${formData.personality.matureYouthful}
+- Juguetón vs Serio: ${formData.personality.playfulSerious}
+- Económico vs Lujo: ${formData.personality.economicalLuxury}
+
+4. ESTILO VISUAL
+3 Adjetivos: ${formData.adjectives}
+Tipo de Logo: ${formData.logoType}
+Preferencias de Color: ${formData.colorPreference.join(', ')}
+Detalles de Color (Evitar/Específicos): ${formData.colorDetails}
+Estilos: ${formData.stylePreference.join(', ')}
+Referencias: ${formData.references}
+Uso: ${formData.usage.join(', ')}
+    `.trim();
+  };
+
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(generateSummaryText());
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleSubmit = () => {
+    setIsSubmitted(true);
+  };
+
+  const getWhatsAppLink = () => {
+    const text = encodeURIComponent(`Hola Nuit Elaine, aquí están las respuestas de mi formulario de logo:\n\n${generateSummaryText()}`);
+    return `https://wa.me/56986003050?text=${text}`;
+  };
+
+  const getMailLink = () => {
+    const subject = encodeURIComponent(`Briefing de Diseño: ${formData.companyName}`);
+    const body = encodeURIComponent(generateSummaryText());
+    return `mailto:annais.creating@gmail.com?subject=${subject}&body=${body}`;
+  };
+
+  const nextStep = () => setStep(prev => Math.min(prev + 1, steps.length - 1));
+  const prevStep = () => setStep(prev => Math.max(prev - 1, 0));
+
+  // Renderers for specific steps
+  const renderStepContent = () => {
+    if (isSubmitted) {
+      return (
+        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700 text-center py-8">
+          <div className="mx-auto w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mb-6 shadow-lg">
+            <CheckCircle className={`w-12 h-12 text-[#5ce1e6]`} />
+          </div>
+          
+          <div className="space-y-2">
+            <h2 className={`text-3xl font-bold ${darkText}`}>¡Respuesta Enviada!</h2>
+            <p className="text-gray-500 text-lg">
+              Se envió su respuesta a mi correo (annais.creating@gmail.com).
+            </p>
+            <p className="text-gray-400 text-sm">
+              También puedes enviarme una copia directa por WhatsApp o Email para asegurar que lo reciba al instante.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-4 max-w-sm mx-auto pt-6">
+            <a 
+              href={getWhatsAppLink()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-4 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold rounded-xl shadow-lg flex items-center justify-center gap-3 transition transform hover:-translate-y-1"
+            >
+              <MessageCircle className="w-6 h-6" />
+              Contactar por WhatsApp
+            </a>
+
+            <a 
+              href={getMailLink()}
+              className={`w-full py-4 ${gradientClass} text-white font-bold rounded-xl shadow-lg flex items-center justify-center gap-3 transition transform hover:-translate-y-1 opacity-90 hover:opacity-100`}
+            >
+              <Mail className="w-6 h-6" />
+              Contactar por Correo
+            </a>
+          </div>
+        </div>
+      );
+    }
+
+    switch(step) {
+      case 0:
+        return (
+          <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
+            <div>
+              <h2 className={`text-2xl font-bold ${darkText}`}>Sobre el Negocio (La Base)</h2>
+              <p className="text-gray-500 mt-1">
+                Cuéntame sobre la empresa para entender el contexto.
+              </p>
+            </div>
+            
+            <div className="space-y-4">
+              <div>
+                <label className={`block text-sm font-medium ${darkText} mb-1`}>Nombre exacto de la marca</label>
+                <input 
+                  type="text" 
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#8c52ff] focus:border-transparent outline-none transition"
+                  placeholder="Ej. MT Food SpA (Tal cual debe aparecer en el logo)"
+                  value={formData.companyName}
+                  onChange={(e) => handleInputChange('companyName', e.target.value)}
+                />
+              </div>
+              
+              <div>
+                <label className={`block text-sm font-medium ${darkText} mb-1`}>¿A qué se dedican exactamente?</label>
+                <textarea 
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#8c52ff] focus:border-transparent outline-none transition h-20"
+                  placeholder="Explícalo simple, como si yo no supiera nada del rubro..."
+                  value={formData.description}
+                  onChange={(e) => handleInputChange('description', e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label className={`block text-sm font-medium ${darkText} mb-1`}>Misión o el "Por qué"</label>
+                <textarea 
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#8c52ff] focus:border-transparent outline-none transition h-20"
+                  placeholder="¿Qué problema resuelven? ¿Cuál es su propósito?"
+                  value={formData.mission}
+                  onChange={(e) => handleInputChange('mission', e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label className={`block text-sm font-medium ${darkText} mb-1`}>Slogan / Tagline (si tienen)</label>
+                <input 
+                  type="text" 
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#8c52ff] focus:border-transparent outline-none transition"
+                  placeholder="Ej. Calidad que alimenta"
+                  value={formData.slogan}
+                  onChange={(e) => handleInputChange('slogan', e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+        );
+      
+      case 1:
+        return (
+          <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
+            <h2 className={`text-2xl font-bold ${darkText}`}>Sobre el Público y Competencia</h2>
+            <p className="text-gray-500">Un logo para skaters no se ve igual que uno para abogados.</p>
+            
+            <div className="space-y-4">
+              <div>
+                <label className={`block text-sm font-medium ${darkText} mb-1`}>Describe a tu cliente ideal (Target)</label>
+                <textarea 
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#8c52ff] focus:border-transparent outline-none transition h-24"
+                  placeholder="Edad, género, ubicación, intereses (Ej: Dueños de restaurantes que buscan rapidez...)"
+                  value={formData.targetAudience}
+                  onChange={(e) => handleInputChange('targetAudience', e.target.value)}
+                />
+              </div>
+              
+              <div>
+                <label className={`block text-sm font-medium ${darkText} mb-1`}>Competencia Principal</label>
+                <input 
+                  type="text" 
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#8c52ff] focus:border-transparent outline-none transition"
+                  placeholder="Nombres o enlaces de tus rivales"
+                  value={formData.competitors}
+                  onChange={(e) => handleInputChange('competitors', e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label className={`block text-sm font-medium ${darkText} mb-1`}>¿Qué los diferencia de la competencia?</label>
+                <textarea 
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#8c52ff] focus:border-transparent outline-none transition h-20"
+                  placeholder="¿Son más rápidos, exclusivos, baratos, amigables?"
+                  value={formData.differentiation}
+                  onChange={(e) => handleInputChange('differentiation', e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+        );
+
+      case 2:
+        return (
+          <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
+            <h2 className={`text-2xl font-bold ${darkText}`}>La Técnica del "Esto o Aquello"</h2>
+            <p className="text-gray-500">Ubica tu marca en estas escalas para definir su alma.</p>
+            
+            <div className="space-y-6 pt-4">
+              <SliderRow 
+                leftLabel="Moderno" rightLabel="Clásico" 
+                value={formData.personality.classicModern} 
+                onChange={(v) => handleRangeChange('classicModern', v)} 
+                gradientClass={gradientClass}
+              />
+              <SliderRow 
+                leftLabel="Juvenil" rightLabel="Maduro" 
+                value={formData.personality.matureYouthful} 
+                onChange={(v) => handleRangeChange('matureYouthful', v)} 
+                gradientClass={gradientClass}
+              />
+              <SliderRow 
+                leftLabel="Juguetón" rightLabel="Serio" 
+                value={formData.personality.playfulSerious} 
+                onChange={(v) => handleRangeChange('playfulSerious', v)} 
+                gradientClass={gradientClass}
+              />
+              <SliderRow 
+                leftLabel="Económico" rightLabel="Lujoso/Exclusivo" 
+                value={formData.personality.economicalLuxury} 
+                onChange={(v) => handleRangeChange('economicalLuxury', v)} 
+                gradientClass={gradientClass}
+              />
+              <SliderRow 
+                leftLabel="Literal" rightLabel="Abstracto" 
+                value={formData.personality.literalAbstract} 
+                onChange={(v) => handleRangeChange('literalAbstract', v)} 
+                gradientClass={gradientClass}
+              />
+            </div>
+          </div>
+        );
+
+      case 3:
+        return (
+          <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
+            <h2 className={`text-2xl font-bold ${darkText}`}>Preferencias Visuales (Estilo)</h2>
+            <p className="text-gray-500">Sé específico con lo que tienes en mente.</p>
+            
+            <div className="space-y-5">
+              
+              {/* Adjetivos */}
+              <div>
+                 <label className={`block text-sm font-medium ${darkText} mb-1`}>Si la marca fuera una persona, ¿qué 3 adjetivos la describirían?</label>
+                 <input 
+                  type="text" 
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#8c52ff] focus:border-transparent outline-none transition"
+                  placeholder="Ej: Elegante, ruda, ecológica..."
+                  value={formData.adjectives}
+                  onChange={(e) => handleInputChange('adjectives', e.target.value)}
+                />
+              </div>
+
+              {/* Tipo de Logo */}
+              <div>
+                <label className={`block text-sm font-medium ${darkText} mb-3`}>¿Tienen algún símbolo en mente?</label>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  {['Con Ícono/Símbolo', 'Solo Tipografía', 'Abstracto', 'No estoy seguro'].map(type => (
+                    <button
+                      key={type}
+                      onClick={() => handleInputChange('logoType', type)}
+                      className={`px-3 py-2 rounded-lg text-xs font-medium border transition ${
+                        formData.logoType === type 
+                          ? `${gradientClass} text-white border-transparent` 
+                          : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
+                      }`}
+                    >
+                      {type}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Colores */}
+              <div>
+                <label className={`block text-sm font-medium ${darkText} mb-3`}>Preferencias de Color Generales</label>
+                <div className="flex flex-wrap gap-2 mb-2">
+                  {['Rojos', 'Azules', 'Verdes', 'Amarillos', 'Naranjas', 'Morados', 'Negro/Blanco', 'Metálicos'].map(color => (
+                    <button
+                      key={color}
+                      onClick={() => toggleSelection('colorPreference', color)}
+                      className={`px-3 py-1 rounded-full text-xs font-medium transition shadow-sm ${
+                        formData.colorPreference.includes(color) 
+                          ? `${gradientClass} text-white shadow-md border-transparent` 
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border border-transparent'
+                      }`}
+                    >
+                      {color}
+                    </button>
+                  ))}
+                </div>
+                <input 
+                  type="text" 
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#8c52ff] focus:border-transparent outline-none transition text-sm"
+                  placeholder="¿Hay colores corporativos definidos o colores que odien? Especifícalo aquí."
+                  value={formData.colorDetails}
+                  onChange={(e) => handleInputChange('colorDetails', e.target.value)}
+                />
+              </div>
+
+              {/* Referencias */}
+              <div>
+                <label className={`block text-sm font-medium ${darkText} mb-1`}>Referencias Visuales</label>
+                <textarea 
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#8c52ff] focus:border-transparent outline-none transition h-20"
+                  placeholder="¿Hay logos de otras marcas que les gusten? (Ej: 'Me gusta el minimalismo de Apple' o pega enlaces)"
+                  value={formData.references}
+                  onChange={(e) => handleInputChange('references', e.target.value)}
+                />
+              </div>
+            
+              {/* Uso */}
+              <div>
+               <label className={`block text-sm font-medium ${darkText} mb-3`}>¿Dónde se usará principalmente?</label>
+               <div className="flex flex-wrap gap-2">
+                {['Sitio Web', 'Redes Sociales', 'Impresión', 'Empaques', 'Uniformes', 'Rótulos', 'Todas las anteriores'].map(use => (
+                  <button
+                    key={use}
+                    onClick={() => toggleSelection('usage', use)}
+                    className={`px-3 py-1 rounded border text-xs font-medium transition ${
+                      formData.usage.includes(use) 
+                        ? 'bg-[#232323] text-white border-[#232323]' 
+                        : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
+                    }`}
+                  >
+                    {use}
+                  </button>
+                ))}
+              </div>
+            </div>
+            </div>
+          </div>
+        );
+
+      case 4:
+        return (
+          <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500 text-center">
+            <div className="mx-auto w-16 h-16 bg-purple-50 rounded-full flex items-center justify-center mb-4">
+              <Lightbulb className="w-8 h-8 text-[#8c52ff]" />
+            </div>
+            <h2 className={`text-2xl font-bold ${darkText}`}>¡Todo Listo!</h2>
+            <p className="text-gray-600 max-w-md mx-auto">
+              Has creado un resumen completo y estratégico.
+            </p>
+            
+            <div className="bg-gray-50 p-6 rounded-xl border border-gray-200 text-left text-sm space-y-2 max-h-60 overflow-y-auto text-gray-700">
+              <p><strong>Empresa:</strong> {formData.companyName}</p>
+              <p><strong>Misión:</strong> {formData.mission}</p>
+              <p><strong>Diferenciación:</strong> {formData.differentiation}</p>
+              <p><strong>Adjetivos:</strong> {formData.adjectives}</p>
+              <p><strong>Tipo de Logo:</strong> {formData.logoType}</p>
+              <p><strong>Personalidad:</strong> {formData.personality.classicModern > 3 ? 'Clásico' : 'Moderno'}, {formData.personality.playfulSerious > 3 ? 'Serio' : 'Juguetón'}</p>
+              <p><strong>Notas de Color:</strong> {formData.colorDetails}</p>
+            </div>
+
+            <div className="pt-4 flex flex-col gap-3">
+              <button 
+                onClick={handleSubmit}
+                className={`w-full py-4 ${gradientClass} text-white font-bold rounded-lg shadow-lg flex items-center justify-center gap-2 transition transform active:scale-95 hover:opacity-90`}
+              >
+                <Send className="w-5 h-5" />
+                Enviar Respuestas
+              </button>
+              
+              <button 
+                onClick={copyToClipboard}
+                className="text-sm text-gray-400 flex items-center justify-center gap-1 hover:text-[#8c52ff] transition"
+              >
+                 {copied ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                 {copied ? '¡Copiado!' : 'Solo copiar texto'}
+              </button>
+            </div>
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 font-sans">
+      <div className="bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden flex flex-col h-[750px] md:h-auto border border-gray-100">
+        
+        {/* Header */}
+        <div className={`${darkColor} p-6 text-white flex justify-between items-center`}>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight">Diseño de Logo</h1>
+            <p className="text-xs text-gray-400 uppercase tracking-widest">Briefing Estratégico</p>
+          </div>
+          <div className="text-right">
+             {!isSubmitted && <span className={`text-sm font-bold ${stepCounterColor}`}>Paso {step + 1} de {steps.length}</span>}
+          </div>
+        </div>
+
+        {/* Progress Bar */}
+        {!isSubmitted && (
+          <div className="w-full bg-gray-100 h-1.5">
+            <div 
+              className={`h-1.5 transition-all duration-300 ease-out ${gradientClass}`}
+              style={{ width: `${((step + 1) / steps.length) * 100}%` }}
+            ></div>
+          </div>
+        )}
+
+        {/* Content Area */}
+        <div className="flex-1 p-6 md:p-8 overflow-y-auto">
+          {renderStepContent()}
+        </div>
+
+        {/* Footer Navigation */}
+        {!isSubmitted && (
+          <div className="p-6 border-t border-gray-100 flex justify-between items-center bg-white">
+            <button 
+              onClick={prevStep}
+              disabled={step === 0}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition ${
+                step === 0 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              <ArrowLeft className="w-4 h-4" /> Anterior
+            </button>
+
+            {step < steps.length - 1 ? (
+              <button 
+                onClick={nextStep}
+                className={`flex items-center gap-2 px-6 py-2 ${darkColor} text-white rounded-lg text-sm font-medium hover:opacity-90 transition shadow-md`}
+              >
+                Siguiente <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <div className="text-sm text-gray-400 italic">Revisar final</div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Componente Slider (Nota: El valor 1 está a la izquierda y 5 a la derecha)
+const SliderRow = ({ leftLabel, rightLabel, value, onChange, gradientClass }) => (
+  <div className="flex flex-col gap-1">
+    <div className="flex justify-between text-xs font-semibold text-gray-500 uppercase tracking-wider">
+      <span>{leftLabel}</span>
+      <span>{rightLabel}</span>
+    </div>
+    <div className="relative h-8 flex items-center">
+      <div className="absolute w-full h-2 bg-gray-200 rounded-full"></div>
+      <input 
+        type="range" 
+        min="1" 
+        max="5" 
+        step="1" 
+        value={value} 
+        onChange={(e) => onChange(parseInt(e.target.value))}
+        className="absolute w-full h-2 opacity-0 cursor-pointer z-10"
+      />
+      <div 
+        className={`absolute w-5 h-5 rounded-full shadow border-2 border-white transition-all duration-200 pointer-events-none ${gradientClass}`}
+        style={{ left: `calc(${((value - 1) / 4) * 100}% - 10px)` }}
+      ></div>
+      {/* Dots for steps */}
+      <div className="absolute w-full flex justify-between px-0.5">
+        {[1,2,3,4,5].map(n => (
+          <div key={n} className={`w-1.5 h-1.5 rounded-full ${n <= value ? 'bg-[#8c52ff]' : 'bg-gray-300'}`}></div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+export default LogoBriefingForm;
